@@ -67,6 +67,15 @@ test('one unnamed symbol: name it once and every row fills in', async ({ page })
   await expect(page.locator('#key-note')).toContainText('symbols are named');
 });
 
+test('asks when a lace chart may only draw odd rows', async ({ page }) => {
+  await open(page, ['ko/kkk', 'kk\\okk', 'ko/kkk', 'kk\\okk']);
+  await expect(page.locator('#rows-ask')).toBeVisible();
+  await page.getByRole('button', { name: 'Odd rows only' }).click();
+  await expect(page.locator('#rows-ask')).toBeHidden();
+  await expect(row(page, 2)).toContainText('purl all stitches');
+  await expect(row(page, 7)).toContainText('Row 7');
+});
+
 test('a wrong name is caught by the stitch count', async ({ page }) => {
   await open(page, ['kko/kkkk', 'kkkkkkkk']);
   await expect(page.locator('#checks')).toContainText('add up');

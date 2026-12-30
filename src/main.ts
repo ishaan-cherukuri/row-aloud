@@ -1,6 +1,6 @@
 import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
 import './style.css';
-import { type Chart, type ChartSymbol, type Row, type Stitch, ALL, CONT, LIBRARY, OUTSIDE, asText, check, colour, defaults, find, rowLabel, writeRows } from './pattern';
+import { type Chart, type ChartSymbol, type Row, type Stitch, ALL, CONT, LIBRARY, OUTSIDE, asText, check, colour, defaults, find, maybeEveryOther, rowLabel, writeRows } from './pattern';
 import { type Grid, type Group, type Img, type Pt, cut, differs, group, guess, layout, squareSize, warp } from './vision';
 import { forReading, scan } from './scan';
 import { type Page, openFile } from './open';
@@ -94,7 +94,7 @@ async function load(file: Blob & { name?: string }) {
     history.replaceState(null, '', location.pathname);
     isExample = false; stopReading();
     chart = { title: (file.name ?? '').replace(/\.[^.]+$/, ''), symbols: [], cells: [], options: { ...defaults, words: chart.options.words } };
-    input('join').checked = true;
+    input('join').checked = true; rowsKnown = false;
     pic = { pages, page: 0, which: 0, grid: fallback(pages[0].canvas), read: forReading(pages[0].canvas, fallback(pages[0].canvas)), groups: [] };
     choose(best, 0);
     const g = pic.grid;
@@ -354,6 +354,16 @@ function custom(i: number, s: Stitch) {
 
 // ---- The words ---------------------------------------------------------------
 
+/** True once the person has said whether the chart draws every row. */
+let rowsKnown = false;
+const sayRows = (everyRow: boolean) => {
+  chart.options.everyRow = everyRow; rowsKnown = true;
+  renderWords(); save(); $('words').focus();
+  tell(everyRow ? 'Kept every row.' : 'Added the rows between.');
+};
+$('rows-all').onclick = () => sayRows(true);
+$('rows-half').onclick = () => sayRows(false);
+
 function renderWords() {
   const o = chart.options;
   rows = chart.cells.length ? writeRows(chart) : [];
@@ -377,6 +387,7 @@ function renderWords() {
         ? ' A symbol may have the wrong name, or a square was misread. Some patterns change the count on purpose.' : ' Each row uses exactly the stitches the row before it leaves.'),
     ...(problems.length ? [el('ul', {}, ...problems.slice(0, 6).map((p) => el('li', {}, `${Row_} ${p.row} needs ${p.needs} ${p.needs === 1 ? 'stitch' : 'stitches'}, but ${Row_.toLowerCase()} ${p.prev} leaves ${p.has}.`)),
       problems.length > 6 && el('li', {}, `And ${problems.length - 6} more.`))] : []));
+  $('rows-ask').hidden = rowsKnown || !pic || isExample || !maybeEveryOther(chart);
 
   const hasRepeat = o.repeatFrom > 0 && o.repeatTo >= o.repeatFrom;
   $('list').replaceChildren(...rows.map((r, i) => {
@@ -536,7 +547,7 @@ $('confirm').onclick = () => { suggested.clear(); $<HTMLDetailsElement>('key-box
 const option = (id: string, set: (v: string) => void) => { $(id).addEventListener('input', () => { set((($(id)) as HTMLInputElement).value); renderAll(); }); };
 const whole = (v: string, max: number) => Math.min(max, Math.max(0, Math.round(Number(v)) || 0));
 option('worked', (v) => { chart.options.worked = v === 'round' ? 'round' : 'flat'; });
-option('every', (v) => { chart.options.everyRow = v === 'yes'; at = 0; });
+option('every', (v) => { rowsKnown = true; chart.options.everyRow = v === 'yes'; at = 0; });
 option('between', (v) => { chart.options.between = v === 'asSeen' ? 'asSeen' : 'plain'; });
 option('full', (v) => { chart.options.words = v === 'yes'; });
 option('side', (v) => { chart.options.firstSide = v === 'WS' ? 'WS' : 'RS'; });

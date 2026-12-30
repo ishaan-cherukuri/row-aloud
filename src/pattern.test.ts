@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Chart, type Options, CONT, OUTSIDE, asText, check, colour, defaults, find, writeRows } from './pattern';
+import { type Chart, type Options, CONT, OUTSIDE, asText, check, colour, defaults, find, maybeEveryOther, writeRows } from './pattern';
 import { decode, encode, validate } from './share';
 
 const key: Record<string, [string, number]> = { k: ['k', 1], p: ['p', 1], o: ['yo', 1], '/': ['k2tog', 1], '\\': ['ssk', 1], x: ['no stitch', 1], C: ['2/2 RC', 4] };
@@ -77,4 +77,11 @@ describe('sharing', () => {
 
 it('exports text with a key for the abbreviations used', () => {
   expect(asText(make(['k/ok']))).toBe('T\n\nRow 1 (RS): k1, yo, k2tog, k1. [4 stitches]\n\nAbbreviations\nk: knit\np: purl\nyo: yarn over\nk2tog: knit 2 together\np2tog: purl 2 together\n');
+});
+
+it('suspects a lace chart that only draws odd rows, but not one with plain rows drawn', () => {
+  const lace = ['ko/kk', 'kk\\ok', 'ko/kk', 'kk\\ok'];
+  expect(maybeEveryOther(make(lace))).toBe(true);
+  expect(maybeEveryOther(make(lace, { everyRow: false }))).toBe(false);
+  expect(maybeEveryOther(make(lace.flatMap((r) => ['ppppp', r])))).toBe(false);
 });

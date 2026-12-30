@@ -259,3 +259,13 @@ export function asText(chart: Chart): string {
     '',
   ].join('\n');
 }
+
+/**
+ * Shaping on nearly every line is a sign that the chart leaves out the plain rows between.
+ * The stitch counts can't reveal that, so the person has to be asked.
+ */
+export function maybeEveryOther({ cells, symbols, options }: Chart): boolean {
+  if (!options.everyRow || cells.length < 4) return false;
+  const shaped = cells.filter((r) => r.some((i) => { const s = i >= 0 && symbols[i]?.stitch; return s && !s.none && !(s.uses === s.makes); }));
+  return shaped.length > cells.length * 0.75;
+}
