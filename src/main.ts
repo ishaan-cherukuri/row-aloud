@@ -1,7 +1,7 @@
 import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
 import './style.css';
 import { type Chart, type ChartSymbol, type Row, type Stitch, ALL, CONT, LIBRARY, OUTSIDE, asText, check, colour, defaults, find, rowLabel, writeRows } from './pattern';
-import { type Grid, type Group, type Img, type Pt, cut, differs, group, guess, layout, warp } from './vision';
+import { type Grid, type Group, type Img, type Pt, cut, differs, group, guess, layout, squareSize, warp } from './vision';
 import { forReading, scan } from './scan';
 import { type Page, openFile } from './open';
 import { decode, encode, validate } from './share';
@@ -46,13 +46,14 @@ function read(keep: boolean) {
   suggested = new Set();
   const isPlain = (g: Group) => g.amount < 0.015, squaresIn = (l: Group[]) => l.reduce((n, g) => n + g.members.length, 0);
   const plain = pic.groups.filter(isPlain);
+  const paper = Math.max(0, ...pic.groups.map((g) => Math.min(...g.bg)));
   const colourwork = squaresIn(plain) > squares.length * 0.9 && plain.some((g) => Math.max(...g.bg) - Math.min(...g.bg) > 45);
   chart.symbols = pic.groups.map((g, i): ChartSymbol => {
     const match = old.filter((o) => o.stitch && o.g.width === g.width).map((o) => ({ o, d: differs(o.g, g) })).sort((a, b) => a.d - b.d)[0];
     if (match && match.d < 0.36) { if (!match.o.sure) suggested.add(i); return { width: g.width, stitch: match.o.stitch }; }
     suggested.add(i);
     if (colourwork && isPlain(g)) return { width: g.width, stitch: colour(`colour ${String.fromCharCode(65 + (i % 26))}`) };
-    const name = guess(g);
+    const name = guess(g, paper);
     if (!name) suggested.delete(i);
     return { width: g.width, stitch: name && { ...find(name) } };
   });
@@ -97,7 +98,8 @@ async function load(file: Blob & { name?: string }) {
     pic = { pages, page: 0, which: 0, grid: fallback(pages[0].canvas), read: forReading(pages[0].canvas, fallback(pages[0].canvas)), groups: [] };
     choose(best, 0);
     const g = pic.grid;
-    tell(pages[best].grids[0] ? `Found a chart: ${g.cols} squares across, ${g.rows} rows. Now check the symbols against your pattern's key.` : '');
+    const tiny = squareSize(g) < 15; // below this, symbols are too few pixels to tell apart
+    tell(!pages[best].grids[0] ? '' : `Found a chart: ${g.cols} squares across, ${g.rows} rows. ${tiny ? "It's very small, so expect mistakes. A larger picture will read better: zoom in on the chart before taking the screenshot." : "Now check the symbols against your pattern's key."}`);
     $('picture').scrollIntoView({ block: 'start' });
   } catch (e) {
     tell(''); warn(e instanceof Error && e.message.startsWith('I ') ? e.message : "Something went wrong reading that file. A screenshot of just the chart often works better.");

@@ -380,9 +380,10 @@ export function group(squares: Square[], strict = 0.36): Group[] {
 }
 
 /** Suggest a name for simple, near-universal marks. Anything doubtful returns null. */
-export function guess(g: Group): 'k' | 'p' | 'yo' | 'k2tog' | 'ssk' | null {
+/** `paper` is how bright the palest squares are, so a dim photo is judged by its own white. */
+export function guess(g: Group, paper = 255): 'k' | 'p' | 'yo' | 'k2tog' | 'ssk' | null {
   if (g.width > 1) return null;
-  const light = Math.min(...g.bg) > 200;
+  const light = Math.min(...g.bg) > Math.min(200, paper - 45);
   if (g.amount < BLANK) return light ? 'k' : null; // grey means purl to one publisher and "no stitch" to another
   const on: Pt[] = [];
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (g.ink[j * N + i] > 0.3) on.push([i, j]);
@@ -394,8 +395,8 @@ export function guess(g: Group): 'k' | 'p' | 'yo' | 'k2tog' | 'ssk' | null {
   if (light && w > h * 2.2 && h < N * 0.4 && fill > 0.6) return 'p';
   if (light && h > w * 2.5 && w < N * 0.4 && fill > 0.6) return 'k';
   const ratio = w / h;
-  if (light && w < N * 0.62 && h < N * 0.62 && fill > 0.68 && ratio > 0.7 && ratio < 1.4) return 'p';
   const hole = g.ink[Math.round((y0 + y1) / 2) * N + Math.round((x0 + x1) / 2)];
+  if (light && w < N * 0.62 && h < N * 0.62 && fill > 0.6 && hole > 0.6 && ratio > 0.7 && ratio < 1.4) return 'p';
   if (ratio > 0.6 && ratio < 1.5 && w > N * 0.35 && hole < 0.35) {
     // A ring has ink in all eight directions and stays a steady distance from the middle.
     const seen = new Set<number>(); let far = 0, close = 9;
@@ -422,6 +423,39 @@ export function layout(grid: Grid, groups: Group[], outside: [number, number][])
 }
 
 /** Side length of a typical square in pixels. */
+/** Nudge the four corners until the grid sits right on the drawn lines: photos bend and tilt more than the first fit allows. */
+export function settle(img: Img, grid: Grid): Grid {
+  const { cols, rows } = grid, px = sampler(img), size = squareSize(grid);
+  const edges: [number, number, boolean][] = [];
+  for (let r = 0; r <= rows; r++) for (let c = 0; c <= cols; c++) {
+    if (r < rows) edges.push([c, r + 0.25, true], [c, r + 0.75, true]);
+    if (c < cols) edges.push([c + 0.25, r, false], [c + 0.75, r, false]);
+  }
+  const every = Math.ceil(edges.length / 2500), used = edges.filter((_, i) => i % every === 0);
+  const score = (quad: Grid['quad']) => {
+    const to = warp(quad);
+    let sum = 0;
+    for (const [c, r, vertical] of used) {
+      const g = (o: number) => { const [x, y] = to((vertical ? c + o : c) / cols, (vertical ? r : r + o) / rows); return px(x, y, 1); };
+      const line = (g(-0.03) + g(0) * 2 + g(0.03)) / 4;
+      sum += Math.max(0, Math.min(60, Math.min(g(-0.2), g(0.2)) - line)); // capped, so bold symbols can't pull it
+    }
+    return sum;
+  };
+  let quad = grid.quad.map((p) => [...p]) as Grid['quad'], best = score(quad);
+  const before = best;
+  for (let step = size * 0.16; step > 0.2; step /= 2) for (let again = 0, moved = true; moved && again < 8; again++) {
+    moved = false;
+    for (let i = 0; i < 4; i++) for (const k of [0, 1] as const) for (const d of [-step, step]) {
+      const next = quad.map((p) => [...p]) as Grid['quad'];
+      next[i][k] += d;
+      const got = score(next);
+      if (got > best) { best = got; quad = next; moved = true; }
+    }
+  }
+  return best > before * 1.06 ? { ...grid, quad } : grid; // a grid that already fits is left alone
+}
+
 export function squareSize({ quad: [a, b, , d], cols, rows }: Grid): number {
   return Math.min(Math.hypot(b[0] - a[0], b[1] - a[1]) / cols, Math.hypot(d[0] - a[0], d[1] - a[1]) / rows);
 }

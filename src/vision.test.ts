@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { type Img, cut, findGrids, group, guess, layout } from './vision';
+import { type Img, cut, findGrids, group, guess, layout, settle } from './vision';
 
 /** Paint a chart straight into pixels: 28px squares, `/` `\` `o` `.` marks, `~` for no square at all, `#` for grey. */
 function paint(rows: string[], S = 28, pad = 30): Img {
@@ -38,4 +38,10 @@ it('finds the grid, the stepped outline and one group per symbol', () => {
 
 it('finds nothing in a blank page', () => {
   expect(findGrids({ width: 200, height: 200, data: new Uint8ClampedArray(160000).fill(255) })).toEqual([]);
+});
+
+it('pulls a slightly wrong grid back onto the lines', () => {
+  const img = paint(art), [grid] = findGrids(img);
+  const off = { ...grid, quad: grid.quad.map(([x, y], i) => [x + [4, -3, 3, -4][i], y + [-3, 4, 3, -2][i]]) as typeof grid.quad };
+  settle(img, off).quad.forEach((p, i) => p.forEach((v, k) => expect(Math.abs(v - grid.quad[i][k])).toBeLessThan(1.5)));
 });

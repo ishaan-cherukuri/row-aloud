@@ -1,4 +1,4 @@
-import { type Grid, type Img, findGrids, scaleGrid, squareSize } from './vision';
+import { type Grid, type Img, findGrids, scaleGrid, settle, squareSize } from './vision';
 
 type Source = HTMLCanvasElement | OffscreenCanvas;
 
@@ -30,7 +30,7 @@ export function scan(src: Source): Grid[] {
       if (size(closer) > size(best) * (steps ? 1.25 : 1.05)) best = closer;
     }
   }
-  return best;
+  return best.map((g) => settle(once, g));
 }
 
 /** Pixels and matching grid at a size where each square is big enough to compare. */
