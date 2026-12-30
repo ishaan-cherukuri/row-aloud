@@ -4,12 +4,13 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "dev": "npm run assets && vite",
+    "build": "npm run assets && tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run src",
     "lint": "eslint src e2e",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "assets": "mkdir -p public/pdfjs && cp -R node_modules/pdfjs-dist/wasm node_modules/pdfjs-dist/standard_fonts node_modules/pdfjs-dist/cmaps public/pdfjs/"
   },
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",

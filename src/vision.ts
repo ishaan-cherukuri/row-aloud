@@ -217,6 +217,13 @@ function trim(img: Img, grid: Grid): Grid {
   while (r1 - r0 > 2 && !rowOk(r0)) r0++;
   while (r1 - r0 > 2 && !rowOk(r1 - 1)) r1--;
   const to = warp(grid.quad), at = (c: number, r: number) => to(c / cols, r / rows);
+  // And put back an outer strip whose border was cropped away: the cross lines still run into it.
+  const inside = (c: number, r: number) => { const [x, y] = at(c, r); return x >= 0 && y >= 0 && x < img.width && y < img.height; };
+  const crossed = (n: number, f: (i: number) => number) => median(Array.from({ length: n + 1 }, (_, i) => f(i))) > min * 2;
+  if (inside(c0 - 0.8, r0) && crossed(r1 - r0, (i) => edge(r0 + i, c0 - 1, false))) c0--;
+  if (inside(c1 + 0.8, r0) && crossed(r1 - r0, (i) => edge(r0 + i, c1, false))) c1++;
+  if (inside(c0, r0 - 0.8) && crossed(c1 - c0, (i) => edge(r0 - 1, c0 + i, true))) r0--;
+  if (inside(c0, r1 + 0.8) && crossed(c1 - c0, (i) => edge(r1, c0 + i, true))) r1++;
   return { cols: c1 - c0, rows: r1 - r0, quad: [at(c0, r0), at(c1, r0), at(c1, r1), at(c0, r1)] };
 }
 
@@ -277,7 +284,10 @@ export function cut(img: Img, grid: Grid, join = true): { squares: Square[]; out
     const queue: [number, number][] = [];
     const visit = (r: number, c: number) => { if (r >= 0 && c >= 0 && r < rows && c < cols && !out[r][c] && blank(r, c)) { out[r][c] = true; queue.push([r, c]); } };
     // If even the marked squares have no border on a side, the picture was cropped there: that says nothing about shape.
-    const cropped = (side: [boolean, Square][]) => { const m = side.filter(([, q]) => q.amount > 0.03); return m.length > 0 && m.filter(([gap]) => gap).length > m.length / 2; };
+    const cropped = (side: [boolean, Square][]) => {
+      const m = side.filter(([, q]) => q.amount > 0.03);
+      return side.every(([gap]) => gap) || m.filter(([gap]) => gap).length > m.length / 2;
+    };
     const along = <T,>(n: number, f: (i: number) => T) => Array.from({ length: n }, (_, i) => f(i));
     const sides: { gaps: [boolean, Square][]; at: (i: number) => [number, number] }[] = [
       { gaps: along(rows, (r) => [missing[r][0], single[r][0]]), at: (r) => [r, 0] },

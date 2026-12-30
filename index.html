@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Row Aloud: turn a knitting chart into written rows</title>
+<meta name="description" content="Open a photo, screenshot or PDF of a knitting chart. Name each symbol once and get written, row-by-row instructions you can read, hear, print or share. Free, no account.">
+<meta name="theme-color" content="#e9eff5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1a28" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="canonical" href="https://row-aloud.vercel.app/">
+<meta property="og:title" content="Row Aloud: turn a knitting chart into written rows">
+<meta property="og:description" content="For knitters who can't follow charts. Open the chart, name each symbol once, get every row in words.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://row-aloud.vercel.app/">
+<meta property="og:image" content="https://row-aloud.vercel.app/social.png">
+<meta property="og:image:alt" content="A lace chart with one row highlighted, and the same row written out in words">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="skip" href="#words">Skip to the written rows</a>
+<header>
+  <p class="brand"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path fill="#ffd84d" d="M1 11h30v10H1z"/><path fill="none" stroke="currentColor" stroke-width="2" d="M1 1h30v30H1zM11 1v30M21 1v30M1 11h30M1 21h30"/></svg>Row Aloud</p>
+  <h1>Turn a knitting chart into words</h1>
+  <div class="open">
+    <button id="open" class="main">Open your chart</button>
+    <input id="file" type="file" accept="image/*,application/pdf,.pdf" hidden>
+    <p>A photo, screenshot or PDF. You can also paste or drop it here. It stays on your device.</p>
+  </div>
+</header>
+<p id="status" role="status"></p>
+<p id="alert" role="alert"></p>
+<main>
+  <section id="picture" aria-labelledby="h-chart">
+    <h2 id="h-chart">The chart</h2>
+    <p id="chart-note"></p>
+    <div id="pages" class="choices" hidden></div>
+    <div id="stage"><div id="frame"><canvas id="view" tabindex="0" role="img"></canvas></div></div>
+    <div id="fix" hidden></div>
+    <details id="adjust">
+      <summary>The squares don't line up</summary>
+      <p>The blue lines should sit on the chart's own lines. Drag the four corner markers onto the chart's corners, or focus one and use the arrow keys. Then check the counts.</p>
+      <div class="fields">
+        <label>Squares across <input id="cols" type="number" min="2" max="300" inputmode="numeric"></label>
+        <label>Rows of squares <input id="rows" type="number" min="1" max="300" inputmode="numeric"></label>
+      </div>
+      <label class="tick"><input id="join" type="checkbox" checked> Join squares that have no line between them (cables)</label>
+      <button id="again">Find the squares again</button>
+    </details>
+  </section>
+  <section id="key" aria-labelledby="h-key">
+    <h2 id="h-key">The symbols</h2>
+    <p id="key-note"></p>
+    <button id="confirm" class="main" hidden>These all match my key</button>
+    <details id="key-box"><summary id="key-sum">Show the symbols</summary><ol id="symbols"></ol></details>
+  </section>
+  <section id="words" aria-labelledby="h-words" tabindex="-1">
+    <h2 id="h-words">The words</h2>
+    <details id="setup">
+      <summary id="setup-sum">How it's worked</summary>
+      <label class="title-field">Name of this chart <input id="title" type="text" maxlength="120" autocomplete="off"></label>
+    <div class="fields" id="basics">
+      <label>I'm working <select id="worked"><option value="flat">flat, back and forth</option><option value="round">in the round</option></select></label>
+      <label>The chart shows <select id="every"><option value="yes">every row</option><option value="no">every other row</option></select></label>
+      <label id="between-l">On the rows between <select id="between"><option value="plain">purl or knit plain</option><option value="asSeen">work stitches as they look</option></select></label>
+      <label>Write it in <select id="full"><option value="no">abbreviations</option><option value="yes">full words</option></select></label>
+    </div>
+      <p><strong>Row numbers and pattern repeat</strong></p>
+      <div class="fields">
+        <label>First row number <input id="first" type="number" min="0" max="9999" inputmode="numeric"></label>
+        <label id="side-l">First row is a <select id="side"><option value="RS">right-side row</option><option value="WS">wrong-side row</option></select></label>
+        <label>Repeat starts at square <input id="rep-a" type="number" min="0" max="400" inputmode="numeric"></label>
+        <label>Repeat ends at square <input id="rep-b" type="number" min="0" max="400" inputmode="numeric"></label>
+      </div>
+      <p>Count repeat squares from the right-hand edge of the chart, starting at 1. Leave both at 0 for no repeat.</p>
+    </details>
+    <div id="checks"></div>
+    <div class="bar">
+      <button id="knit" class="main">Read one row at a time</button>
+      <button id="link">Copy a link</button>
+      <button id="copy">Copy the text</button>
+      <button id="save">Save as a text file</button>
+      <button id="print">Print</button>
+    </div>
+    <div id="reader" hidden></div>
+    <ol id="list"></ol>
+  </section>
+</main>
+<footer>
+  <p>Row Aloud helps knitters who can't follow symbol charts. Naming the symbols takes some sight, or someone to help. After that, everything is plain text for screen readers, braille displays and big print. Your pattern's own key is always right, so check it. The stitch count catches many mistakes but not all: it can't tell a left-leaning decrease from a right-leaning one.</p>
+  <p>Only share instructions you have the right to share. <a href="https://github.com/ishaan-cherukuri/row-aloud/issues/new?title=What%27s+still+annoying+about+this%3F&body=What+were+you+trying+to+do%3F+What+got+in+the+way%3F">What's still annoying about this?</a> <a href="https://github.com/ishaan-cherukuri/row-aloud">Source code</a></p>
+</footer>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
