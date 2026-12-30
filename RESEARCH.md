@@ -65,8 +65,27 @@ Solution sketches for the others: a drag-and-lock order optimiser; a MIDI-to-par
 ## Trying to disprove it
 - **Would people switch?** They already wait weeks for a volunteer or trust a chatbot. The bar is low, but real scans must work.
 - **Already free?** Drawing tools are. Reading an existing symbol chart isn't, except the experimental reader above.
-- **Copyright?** Personal format-shifting of an owned pattern is a different thing from redistribution. The image never leaves the device, and the share dialog says to share only what you may.
+- **Copyright?** Personal format-shifting of an owned pattern is a different thing from redistribution. The image never leaves the device, and the page says to share only what you may.
 - **Biggest weakness:** someone who can't see the chart at all still needs help naming the symbols. The product must say so, and make the result easy to hand over.
 
 **App or game:** app. This is a conversion job, and play wouldn't help.
 **Bias check:** the choice rests on the table above and nothing about the person who commissioned it.
+
+## Does it solve what they said? (checked after building)
+No one from these threads has used it. This compares what the product does with what they wrote.
+
+| Complaint | Result | Why |
+|---|---|---|
+| Feb 2026: chatbot conversion left "massive" holes | **Partly** | Rows come from the picture and the person's own names, and stitch counts are checked. It can't catch a wrong name that uses the same number of stitches, or check stitches between charts. Yokes that change count on purpose raise a warning. |
+| May 2021: reads written patterns, not charts | **Solved** for charts with drawn squares | Every row is written out in standard abbreviations or full words. |
+| Mar 2022: vision tracking makes charts hard | **Solved** once symbols are named | One row at a time in large type, with speech; the matching chart row lights up. |
+| Jun 2019: dyslexia makes symbols impossible | **Partly** | Rows are words, and can be full words instead of abbreviations. Each symbol still has to be matched to the key once. |
+| Jun 2014: low vision, asked for text directions | **Partly** | Large type, screen reader and print work. Naming symbols takes some sight, or a helper who sends back a link. |
+| Oct 2011: a directory of bought charts they can't read | **Partly** | Opens PDFs directly, but one chart at a time, and scanned or tiny charts read badly. |
+| Apr 2014: confused by charts; hand-written help had an error | **Solved** for charts with drawn squares | Rows are written in seconds and mismatched counts are pointed out. |
+
+## What was measured
+- One lace chart (23×12) was compared with its published source text. All 12 rows matched in Chrome and WebKit from the PDF, and from two simulated phone photos (tilted, shaded, blurred). 276 squares needed 6 names. The names were supplied by the test, from the known answer.
+- Grid size was right on two CC0 mitten charts (39×114 and 39×134) and four charts from a free chart-making package. Symbol grouping on those was checked by eye, not against a source.
+- Three thumbnails from a 2004 article, with squares about 13 pixels high, were misread. The app now warns about pictures that small.
+- Not tested: real phone photos of printed charts, real screen readers, real knitters.

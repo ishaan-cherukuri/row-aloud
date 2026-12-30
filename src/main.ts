@@ -321,9 +321,12 @@ function symbolItem(i: number, count: number, where: [number, number][]) {
   const pictureOf = swatch(...typical, sym.width, 64); pictureOf.className = 'swatch'; pictureOf.setAttribute('aria-hidden', 'true');
   // The least typical members are where a wrong grouping would show.
   const odd = pic!.groups[i].members.slice(0, 3).filter((m) => count > 3 && where.some(([r, c]) => r === m.row && c === m.col) && pic!.groups[i].amount > 0.015);
+  // Where to look on a paper chart, or what to tell a helper: the first one met while knitting.
+  const [fr, fc] = where.reduce((a, b) => (b[0] > a[0] || (b[0] === a[0] && b[1] > a[1]) ? b : a));
+  const spot = isExample ? '' : ` First in row ${rows.find((q) => q.chartRow === fr)?.number ?? 1}, square ${chart.cells[0].length - fc - sym.width + 1} from the right.`;
   const li = el('li', { className: s ? '' : 'unnamed' }, pictureOf,
     el('div', {}, el('label', { htmlFor: sel.id }, `Symbol ${i + 1}`), sel,
-      el('p', { className: 'hint need' }, `${count} ${count === 1 ? 'square' : 'places'}${sym.width > 1 ? `, ${sym.width} squares wide` : ''}. ${!s ? 'Needs a name.' : suggested.has(i) && !isExample ? 'Suggested: check your key.' : ''}`)));
+      el('p', { className: 'hint need' }, `${count} ${count === 1 ? 'square' : 'places'}${sym.width > 1 ? `, ${sym.width} squares wide` : ''}. ${!s ? 'Needs a name.' : suggested.has(i) && !isExample ? 'Suggested: check your key.' : ''}${spot}`)));
   if (odd.length && !isExample) li.append(el('div', { className: 'odd hint' }, 'Tap any that don\'t match:', ...odd.map((m) => el('button', { 'aria-label': `Check a square in this group, row ${rows.find((q) => q.chartRow === m.row)?.number}`, onclick: () => { pick(m.row, m.col); $('fix').scrollIntoView({ block: 'nearest' }); $('fix').querySelector('select')?.focus(); } }, swatch(m.row, m.col, m.width, 42)))));
   if (s && (sel.value === 'custom' || s.colour)) li.append(custom(i, s));
   li.onmouseenter = li.onfocus = () => { lit = i; renderPicture(); };

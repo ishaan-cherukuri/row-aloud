@@ -6,3 +6,6 @@
 - **No AI service.** It would need a key, upload people's paid patterns, and fail silently.
 - **Chart in the URL fragment**, so links need no server and the image is never included.
 - **Read forums only where they allow it.** Sites that refused automated reading were left alone, which thinned the evidence for the runner-up ideas.
+- **Ask about missing rows.** A lace chart that only draws odd rows gives wrong instructions with perfect stitch counts, so the app asks when nearly every row has shaping.
+- **Fine-tune the grid corners** after finding it. On a tilted test photo this cut 24 symbol groups to the true 6. A grid that already fits is left alone.
+- **No analytics.** Vercel's needs switching on in the dashboard, and GitHub issues are enough for a first week.

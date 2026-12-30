@@ -59,6 +59,7 @@ test('one unnamed symbol: name it once and every row fills in', async ({ page })
   await open(page, ['koAokoAok', 'kkkkkkkkk']);
   await expect(page.locator('#key-note')).toContainText('1 of');
   await expect(row(page, 2)).toContainText('(symbol');
+  await expect(page.locator('#symbols .unnamed')).toContainText('First in row 2, square 3 from the right');
   await page.locator('#symbols .unnamed select').selectOption('sk2p');
   await expect(page.locator('#symbols .unnamed')).toHaveCount(0);
   await page.locator('#worked').selectOption('round');

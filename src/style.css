@@ -87,8 +87,9 @@ footer { padding: 32px clamp(16px, 3vw, 48px) 48px; max-width: 60rem; } footer p
 }
 .drop { outline: 6px dashed var(--line); outline-offset: -12px; }
 @media (prefers-reduced-motion: no-preference) { #list li { transition: background-color 0.12s; } }
+@media (hover: none) and (pointer: coarse) { .mouse { display: none; } }
 @media print {
   header, footer, #picture, #key, .bar, #setup, #checks, #rows-ask, #reader, #status, .skip { display: none !important; }
   main { display: block; border: 0; } #words { border: 0; padding: 0; } :root { color-scheme: light; --ink: #000; --paper: #fff; --page: #fff; font-size: 14pt; }
-  #h-words::after { content: ": " attr(data-title); } #list { display: block !important; } #list li { break-inside: avoid; background: none !important; color: #000 !important; margin: 0; }
+  #h-words::after { content: ": " attr(data-title); } #list { display: block !important; } #list li { break-inside: avoid; background: none !important; color: #000 !important; margin: 0; transition: none !important; }
 }
